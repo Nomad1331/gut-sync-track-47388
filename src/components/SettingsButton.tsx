@@ -3,13 +3,23 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Settings } from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
 import { getUsername, setUsername } from "@/lib/storage";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const SettingsButton = () => {
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const { signOut, user } = useAuth();
 
   const handleOpen = () => {
     setInputValue(getUsername());
@@ -36,19 +46,39 @@ export const SettingsButton = () => {
     setUsername(trimmed);
     toast.success("Username updated! 🌊");
     setOpen(false);
-    window.location.reload(); // Refresh to update leaderboard
+    window.location.reload();
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    toast.success("Logged out successfully");
   };
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={handleOpen}
-        className="absolute top-4 right-4"
-      >
-        <Settings className="w-5 h-5" />
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4"
+          >
+            <Settings className="w-5 h-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={handleOpen}>
+            <Settings className="mr-2 h-4 w-4" />
+            <span>Edit Profile</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
